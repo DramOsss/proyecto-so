@@ -1,0 +1,64 @@
+# tcp-daemon.service
+# Unit de systemd para el daemon TCP del Proyecto Integrador Final (ICC-331).
+#
+# Instalación (como root en el servidor):
+#   sudo cp tcp-daemon.service /etc/systemd/system/tcp-daemon.service
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now tcp-daemon
+#
+# Requiere haber creado antes el usuario/grupo dedicados y el directorio
+# de la app (ver setup_servidor.sh).
+
+[Unit]
+Description=Daemon TCP del Proyecto Integrador Final - ICC331
+Documentation=https://github.com/<TU_USUARIO>/<TU_REPO>
+After=network.target
+
+[Service]
+Type=simple
+# systemd ya se encarga de desacoplar el proceso de cualquier terminal:
+# no hace falta que el propio script haga fork()/setsid() (double-fork).
+# Eso es lo que permite correrlo "como daemon, no como proceso interactivo"
+# sin reinventar la daemonización clásica de Unix.
+ExecStart=/usr/bin/python3 /opt/tcp-daemon/tcp_daemon.py --port 9000 --log /var/log/tcp-daemon/daemon.log
+
+# --- Usuario y grupo dedicados (defensa en profundidad, punto 3a) ---
+# Nunca root: si alguien compromete el servicio, solo tiene los permisos
+# de este usuario sin privilegios, no los del sistema completo.
+User=tcpdaemon
+Group=tcpdaemon
+
+# --- Reinicio automático ante fallos (punto 2) ---
+Restart=on-failure
+RestartSec=5
+# Si el servicio falla repetidamente en poco tiempo, systemd deja de
+# reintentar para no entrar en un loop de crash infinito:
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+# --- Límites de recursos: memoria y CPU (punto 2) ---
+# MemoryMax usa cgroups v2: si el proceso pasa de 256M, el kernel lo mata
+# (OOM a nivel de cgroup), igual que vimos con Docker en la práctica
+# anterior — mismo mecanismo, sin contenedor de por medio.
+MemoryMax=256M
+# CPUQuota=50% limita el daemon a medio núcleo de CPU como máximo,
+# también vía cgroups (equivalente a cpu.max en /sys/fs/cgroup).
+CPUQuota=50%
+# Límite de cuántos procesos/hilos puede crear este servicio (protege al
+# host de un fork bomb accidental o malicioso dentro del servicio):
+TasksMax=100
+
+# --- Endurecimiento adicional (defensa en profundidad, además de 3a/3b) ---
+# Minimiza lo que el proceso puede ver y tocar del sistema, aunque esta
+# parte more específica de firewall/SSH la cubre Yodariz:
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+# El daemon solo necesita escritura en su propio directorio de logs;
+# todo lo demás del sistema de archivos queda de solo lectura para él
+# gracias a ProtectSystem=strict:
+ReadWritePaths=/var/log/tcp-daemon
+
+[Install]
+WantedBy=multi-user.target
