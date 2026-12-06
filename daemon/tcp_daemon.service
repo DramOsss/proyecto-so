@@ -11,8 +11,12 @@
 
 [Unit]
 Description=Daemon TCP del Proyecto Integrador Final - ICC331
-Documentation=https://github.com/<TU_USUARIO>/<TU_REPO>
+Documentation=https://github.com/DramOsss/proyecto-so
 After=network.target
+# Si el servicio falla repetidamente en poco tiempo, systemd deja de
+# reintentar para no entrar en un loop de crash infinito:
+StartLimitIntervalSec=60
+StartLimitBurst=5
 
 [Service]
 Type=simple
@@ -31,10 +35,6 @@ Group=tcpdaemon
 # --- Reinicio automático ante fallos (punto 2) ---
 Restart=on-failure
 RestartSec=5
-# Si el servicio falla repetidamente en poco tiempo, systemd deja de
-# reintentar para no entrar en un loop de crash infinito:
-StartLimitIntervalSec=60
-StartLimitBurst=5
 
 # --- Límites de recursos: memoria y CPU (punto 2) ---
 # MemoryMax usa cgroups v2: si el proceso pasa de 256M, el kernel lo mata
