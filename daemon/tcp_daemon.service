@@ -27,6 +27,8 @@ Group=tcpdaemon
 # reinicio automático si se cae (punto 2)
 Restart=on-failure
 RestartSec=5
+UMask=0027
+TimeoutStopSec=45s
 
 # límites de recursos vía cgroups v2 (punto 2)
 MemoryMax=256M
@@ -39,8 +41,6 @@ ProtectSystem=strict
 ProtectHome=true
 PrivateTmp=true
 ReadWritePaths=/var/log/tcp-daemon
-UMask=0027
-TimeoutStopSec=45s
 
 [Install]
 WantedBy=multi-user.target

@@ -30,9 +30,9 @@ echo "==> Copiando el código..."
 cp tcp_daemon.py "$APP_DIR/tcp_daemon.py"
 
 echo "==> Permisos..."
-# root es dueño del código, tcpdaemon solo tiene permiso de lectura:
+# root es dueño del código, tcpdaemon solo lee/ejecuta, no escribe:
 chown root:"$APP_GROUP" "$APP_DIR/tcp_daemon.py"
-chmod 640 "$APP_DIR/tcp_daemon.py"
+chmod 750 "$APP_DIR/tcp_daemon.py"
 chown root:"$APP_GROUP" "$APP_DIR"
 chmod 750 "$APP_DIR"
 
