@@ -41,6 +41,8 @@ ProtectSystem=strict
 ProtectHome=true
 PrivateTmp=true
 ReadWritePaths=/var/log/tcp-daemon
+UMask=0027
+TimeoutStopSec=45s
 
 [Install]
 WantedBy=multi-user.target

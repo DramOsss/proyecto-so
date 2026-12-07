@@ -1,0 +1,43 @@
+#!/bin/sh
+set -e
+
+APP_USER="tcpdaemon"
+APP_GROUP="tcpdaemon"
+APP_DIR="/opt/tcp-daemon"
+LOG_DIR="/var/log/tcp-daemon"
+
+if [ "$1" = "configure" ]; then
+
+    # Crear grupo dedicado
+    if ! getent group "$APP_GROUP" >/dev/null; then
+        groupadd --system "$APP_GROUP"
+    fi
+
+    # Crear usuario sin privilegios
+    if ! id "$APP_USER" >/dev/null 2>&1; then
+        useradd --system --no-create-home \
+            --shell /usr/sbin/nologin \
+            --gid "$APP_GROUP" "$APP_USER"
+    fi
+
+    # Crear directorio de registros
+    mkdir -p "$LOG_DIR"
+
+    # Configurar propietarios y permisos
+    chown root:"$APP_GROUP" "$APP_DIR"
+    chmod 750 "$APP_DIR"
+
+    chown root:"$APP_GROUP" "$APP_DIR/tcp_daemon.py"
+    chmod 640 "$APP_DIR/tcp_daemon.py"
+
+    chown "$APP_USER":"$APP_GROUP" "$LOG_DIR"
+    chmod 750 "$LOG_DIR"
+
+    # Habilitar e iniciar el servicio
+    systemctl daemon-reload
+    systemctl enable tcp_daemon.service
+    systemctl restart tcp_daemon.service
+
+fi
+
+exit 0

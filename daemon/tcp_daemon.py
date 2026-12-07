@@ -93,8 +93,8 @@ class EventoHandler(socketserver.BaseRequestHandler):
 class ServidorTCP(socketserver.ThreadingMixIn, socketserver.TCPServer):
     """Un hilo por cliente para poder atender varios a la vez."""
     allow_reuse_address = True  # para poder reiniciar rápido sin TIME_WAIT
-    daemon_threads = True
-
+    daemon_threads = False
+    block_on_close = True
 
 def manejar_senal(signum, frame, servidor, logger):
     """
@@ -150,7 +150,7 @@ def main():
     finally:
         servidor.server_close()
         logger.info("Daemon detenido limpiamente (PID %d)", os.getpid())
-        sys.exit(0)
+
 
 
 if __name__ == "__main__":

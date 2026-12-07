@@ -1,0 +1,14 @@
+Package: tcp-daemon
+Version: 1.0.1
+Section: net
+Priority: optional
+Architecture: all
+Depends: python3, systemd, passwd
+Maintainer: Equipo YodaRamos <YNMR0001@ce.pucmm.edu.do>
+Description: Servicio daemon TCP - Proyecto Integrador ICC331
+ Servicio TCP concurrente desarrollado en Python e integrado
+ con systemd, con registro de eventos, apagado ordenado,
+ limites de recursos y configuraciones de seguridad.
+ Incluye una aplicacion de identificacion academica
+ ejecutable mediante el comando tcp-daemon-info.
+ Proyecto final de Sistemas Operativos - PUCMM.

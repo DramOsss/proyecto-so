@@ -1,0 +1,46 @@
+# tcp_daemon.service
+# Unit de systemd para el daemon TCP del proyecto de SO (ICC-331).
+#
+# sudo cp tcp_daemon.service /etc/systemd/system/
+# sudo systemctl daemon-reload
+# sudo systemctl enable --now tcp_daemon
+#
+# Necesita el usuario/grupo y directorios creados por setup_servidor.sh
+
+[Unit]
+Description=Daemon TCP del Proyecto Integrador Final - ICC331
+Documentation=https://github.com/DramOsss/proyecto-so
+After=network.target
+# si falla seguido en poco tiempo, systemd deja de reintentar:
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+Type=simple
+# systemd ya desacopla el proceso solo, no hace falta fork/setsid aparte
+ExecStart=/usr/bin/python3 /opt/tcp-daemon/tcp_daemon.py --port 9000 --log /var/log/tcp-daemon/daemon.log
+
+# usuario sin privilegios, nunca root (punto 3a)
+User=tcpdaemon
+Group=tcpdaemon
+
+# reinicio automático si se cae (punto 2)
+Restart=on-failure
+RestartSec=5
+
+# límites de recursos vía cgroups v2 (punto 2)
+MemoryMax=256M
+CPUQuota=50%
+TasksMax=100
+
+# hardening extra
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/log/tcp-daemon
+UMask=0027
+TimeoutStopSec=45s
+
+[Install]
+WantedBy=multi-user.target

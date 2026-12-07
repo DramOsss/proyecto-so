@@ -1,0 +1,26 @@
+#!/usr/bin/python3
+
+def main():
+    print("=" * 60)
+    print("       PROYECTO INTEGRADOR FINAL - ICC331")
+    print("       PUCMM - Sistemas Operativos")
+    print("=" * 60)
+
+    print("\nEquipo: YodaRamos")
+    print("Version: 1.0.1")
+
+    print("\nINTEGRANTE 1")
+    print("Nombre: Yodariz Mejías")
+    print("ID: 1014-7390")
+    print("Correo: YNMR0001@ce.pucmm.edu.do")
+
+    print("\nINTEGRANTE 2")
+    print("Nombre: Diego Ramos")
+    print("ID: 1015-1048")
+    print("Correo: DARR0003@ce.pucmm.edu.do")
+
+    print("\n" + "=" * 60)
+
+
+if __name__ == "__main__":
+    main()
